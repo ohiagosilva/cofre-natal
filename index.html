@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>Operação Cofre de Natal: Igor &amp; Lorena</title>
+<style>
+:root{--bg:#070b14;--card:#101828;--line:#233049;--txt:#eef4ff;--mut:#98a8c6;--cy:#2ff3e0;--pk:#ff3d81;--gold:#ffd166;--grn:#3ddc84;--red:#ff4d5a;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1000px 500px at 80% -10%,#1a1140 0,transparent 60%),radial-gradient(800px 500px at 0 100%,#062b2a 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--txt);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(1px 1px at 160px 60px,#9ff,transparent);background-size:200px 200px;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:0 200px,0 400px,0 200px}}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:rgba(7,11,20,.94);border-bottom:1px solid var(--line)}
+#saldo{font-weight:800;font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums}
+#saldo span{display:inline-block;margin-right:10px;white-space:nowrap}
+main,footer{position:relative;max-width:560px;margin:0 auto;padding:16px}
+footer{text-align:center;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+footer button{background:none;border:0;color:#5d6b88;font-size:13px;text-decoration:underline;padding:10px}
+.card{background:linear-gradient(180deg,#121c30,#0d1424);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:0 10px 30px #0006}
+h1{font-size:30px;line-height:1.15;text-align:center;letter-spacing:-.5px;text-shadow:0 0 18px #2ff3e088}
+h2{font-size:22px;line-height:1.25;margin-bottom:8px}
+h3{font-size:17px;color:var(--cy);margin-bottom:6px}
+.tag{display:inline-block;font:700 12px/1 ui-monospace,Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--pk);margin-bottom:8px}
+p{margin:8px 0}
+.mut{color:var(--mut);font-size:15px}
+ol,ul{padding-left:22px;margin:8px 0}li{margin:6px 0}
+.btn{display:block;width:100%;min-height:56px;margin-top:10px;padding:14px;border:0;border-radius:14px;font:800 17px system-ui,sans-serif;background:var(--cy);color:#04201d;box-shadow:0 0 20px #2ff3e044;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:scale(.98)}
+.btn.pk{background:var(--pk);color:#fff;box-shadow:0 0 20px #ff3d8155}
+.btn.gh{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.gd{background:var(--gold);color:#2b1c00;box-shadow:0 0 22px #ffd16655}
+input,select{width:100%;min-height:52px;margin:6px 0;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#0a101d;color:var(--txt);font:700 18px system-ui,sans-serif}
+input:focus,select:focus{outline:0;border-color:var(--cy)}
+.big{font:900 56px/1 ui-monospace,Consolas,monospace;text-align:center;color:var(--cy);margin:10px 0;font-variant-numeric:tabular-nums}
+.big.low{color:var(--red)}
+.secret{border:2px dashed var(--pk);border-radius:14px;padding:18px;text-align:center;font-size:21px;font-weight:800;margin:10px 0}
+.code{font:900 52px/1.2 ui-monospace,Consolas,monospace;text-align:center;color:var(--gold);border:2px solid var(--gold);border-radius:16px;padding:14px;margin:12px 0;text-shadow:0 0 20px #ffd166aa;letter-spacing:4px}
+.alert{background:var(--pk);color:#fff;font-weight:900;text-align:center;border-radius:12px;padding:12px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 28px #ff3d81}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:14px auto}
+.grid button{aspect-ratio:1;border-radius:16px;border:2px solid var(--line);background:#0c1322;touch-action:manipulation}
+.grid button.on{background:var(--cy);border-color:var(--cy);box-shadow:0 0 30px var(--cy)}
+.grid button.tap{background:var(--pk);border-color:var(--pk)}
+.arena{position:relative;width:100%;height:min(58vh,440px);border:2px solid var(--line);border-radius:var(--r);background:#08101e;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.alvo{position:absolute;width:20%;height:17%;display:flex;align-items:center;justify-content:center;font-size:34px;border-radius:50%;border:2px solid var(--cy);background:#2ff3e01a}
+.alvo.bomba{border-color:var(--red);background:#ff4d5a55;box-shadow:0 0 18px var(--red)}
+.cifra{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cifra div{border:1px solid var(--line);border-radius:10px;padding:8px 0;text-align:center;font-weight:900}
+.cifra svg,.msg svg{width:30px;height:30px;fill:var(--cy);display:block;margin:0 auto 4px}
+.msg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+.msg span{width:40px;border-bottom:3px solid var(--gold);padding-bottom:4px}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#0b1220}
+summary{padding:14px;font-weight:800;cursor:pointer}
+details>div{padding:0 14px 12px}
+.lida{display:flex;gap:10px;align-items:center;color:var(--grn);font-weight:700;min-height:44px}
+.lida input{width:26px;min-height:26px;height:26px;margin:0;accent-color:var(--grn)}
+.over{position:fixed;inset:0;z-index:40;background:rgba(4,6,12,.97);overflow:auto;padding:24px 16px}
+.over>div{max-width:520px;margin:0 auto}
+#pen{z-index:60;background:rgba(40,2,14,.98);text-align:center}
+ .vez{background:var(--gold);color:#2b1c00;font:900 32px/1.15 system-ui,sans-serif;text-align:center;border-radius:var(--r);padding:20px 12px;margin-bottom:14px}
+.vez small{display:block;font-size:16px;margin-top:6px}
+.trava{display:flex;gap:12px;align-items:center;margin:10px 0}.trava div{display:flex;gap:4px}.trava b{width:34px;height:44px;display:flex;align-items:center;justify-content:center;border:2px solid var(--gold);border-radius:8px;font:900 22px ui-monospace,monospace;color:var(--gold)}.trava span{font-size:15px;line-height:1.3}
+.item{display:flex;justify-content:space-between;align-items:center;text-align:left}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div id="saldo"></div><button class="btn gh" style="width:auto;min-height:44px;margin:0;padding:8px 14px;font-size:14px" onclick="abrirMenu()">🗺️ Missões</button></header>
+<main id="app"></main>
+<footer><button onclick="pedirReset()">Reiniciar jogo</button></footer>
+<div id="menu" class="over" hidden></div>
+<div id="pen" class="over" hidden></div>
+<noscript><p style="padding:20px">Abra este arquivo no navegador (Chrome ou Safari) para jogar.</p></noscript>
+<script>
+"use strict";
+const KEY="cofreNatal2026v2";
+const NOMES=["Decifrador de Símbolos","Desarme da Spike","Mímica Relâmpago","Mira de Natal","Quente ou Frio em Dupla","O Cadeado Lógico","O Mistério da Mansão","O Cofre Final"];
+const PREMIOS=[15,20,20,20,25,30,45,0];
+const CODIGOS=["74","NEON","92","SPIKE","18","CHAVE","PIX"];
+const PENAS=["30 polichinelos os dois juntos","15 flexões cada um (pode apoiar o joelho se precisar)","45 segundos de prancha os dois juntos","25 agachamentos em dupla","40 segundos de cadeirinha encostados na parede","30 saltos no lugar os dois juntos"];
+const MIMICAS=["Papai Noel preso na chaminé","Escovar os dentes com pressa","Fritar ovo e queimar o dedo","Abrir presente e fingir que gostou","Comer sopa quente e queimar a língua","Pescar um peixe gigante","Trocar pneu de carro","Tirar selfie fazendo pose","Passar roupa","Tocar violão","Cortar cebola e chorar","Tentar matar um mosquito"];
+const ACOES=["Os dois sentarem no chão e encostarem as costas um no outro","Os dois pegarem uma almofada (ou objeto macio) e colocarem em cima da cabeça ao mesmo tempo","Os dois encostarem na geladeira ao mesmo tempo e darem 3 pulinhos","Os dois darem um abraço e girarem uma volta inteira juntos","Os dois encostarem nos próprios pés e depois baterem 5 palmas juntos","Os dois deitarem no chão lado a lado e levantarem as duas pernas"];
+const novo=()=>({tela:"home",done:[],pen:null,ultPen:-1,r1:0,t3:0,m2:{i:-1,end:0},m4:{i:-1,fase:0,end:0},lidas:[],vitoria:0});
+let S=novo();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.done))S=Object.assign(novo(),s)}catch(e){}
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const app=$("#app");
+let timers=[];
+const limpar=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]};
+const depois=(f,ms)=>timers.push(setTimeout(f,ms));
+const cada=(f,ms)=>timers.push(setInterval(f,ms));
+const norm=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const missao=()=>S.done.length+1;
+const sortear=(n,ant)=>{let i;do{i=Math.floor(Math.random()*n)}while(i===ant&&n>1);return i};
+const vibrar=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let trava=null;
+function acordar(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(t=>trava=t,()=>{})}catch(e){}}
+document.addEventListener("click",()=>{if(!trava||trava.released)acordar()});
+
+function hud(){const v=S.done.reduce((a,m)=>a+PREMIOS[m-1],0);$("#saldo").innerHTML=`<span>Igor: R$ ${v}</span><span>Lorena: R$ ${v}</span>`}
+function topo(n,dif){return `<span class="tag">Missão ${n}${n<8?" de 7":""} · ${dif}</span><h2>${NOMES[n-1]}</h2>`}
+
+/* penalização */
+function penalizar(motivo,dobro){
+  const a=sortear(PENAS.length,S.ultPen);const l=[PENAS[a]];
+  if(dobro)l.push(PENAS[sortear(PENAS.length,a)]);
+  S.ultPen=a;S.pen={motivo,l};salvar();vibrar([200,100,200]);mostrarPena();
+}
+function mostrarPena(){
+  const p=$("#pen");if(!S.pen){p.hidden=true;return}
+  p.innerHTML=`<div><div style="font-size:64px">🚨</div><h1>PENALIZAÇÃO!</h1><p>${S.pen.motivo}</p>${S.pen.l.map(t=>`<div class="secret">${t}</div>`).join("")}<p class="mut">A família fiscaliza. Só clique depois de pagar de verdade.</p><button class="btn gd" id="paguei">Paguei a penalização!</button></div>`;
+  p.hidden=false;
+  $("#paguei").onclick=()=>{S.pen=null;salvar();p.hidden=true;render()};
+}
+
+/* menu de missões */
+function abrirMenu(){
+  const m=$("#menu");
+  m.innerHTML=`<div><h2>Mapa de missões</h2><p class="mut">Esqueceu um código? Toque numa missão concluída para ver de novo.</p>${NOMES.map((n,i)=>{const ok=S.done.includes(i+1);return `<button class="btn gh item" data-n="${i+1}" ${ok?"":"disabled style='opacity:.4'"}><span>${i+1}. ${n}</span><span>${ok?"✅":i+1===missao()?"▶️":"🔒"}</span></button>`}).join("")}<button class="btn" id="fechar">Voltar ao jogo</button><button class="btn gh" id="colou">🕵️ Alguém colou (Google/ChatGPT): penalização dobrada</button></div>`;
+  m.hidden=false;
+  $("#fechar").onclick=()=>m.hidden=true;
+  $("#colou").onclick=()=>{m.hidden=true;penalizar("Colar é crime nesta agência!",true)};
+  m.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n>7)return;
+    m.innerHTML=`<div class="card"><span class="tag">Missão ${n} concluída</span><h2>${NOMES[n-1]}</h2><p class="alert">ANOTEM ESSE CÓDIGO NO PAPEL!</p><div class="code">${CODIGOS[n-1]}</div><p class="mut">É o código número ${n} do Cofre Final.</p><button class="btn" id="volta">Voltar ao mapa</button></div>`;
+    $("#volta").onclick=abrirMenu});
+}
+function pedirReset(){
+  const m=$("#menu");
+  m.innerHTML=`<div class="card"><h2>Reiniciar o jogo?</h2><p>Todo o progresso e o saldo serão apagados. Peçam autorização a um adulto.</p><button class="btn pk" id="sim">Sim, apagar tudo</button><button class="btn" id="nao">Não, continuar jogando</button></div>`;
+  m.hidden=false;
+  $("#nao").onclick=()=>m.hidden=true;
+  $("#sim").onclick=()=>{S=novo();salvar();m.hidden=true;$("#pen").hidden=true;render()};
+}
+
+function concluir(n){
+  if(S.done.includes(n))return;
+  S.done.push(n);S.vitoria=n;salvar();vibrar(300);festa(90);render();
+}
+function telaVitoria(n){
+  app.innerHTML=`<div class="card" style="text-align:center"><span class="tag">Missão ${n} concluída</span><h1>🎉 Mandaram bem!</h1><p>+R$ ${PREMIOS[n-1]} pro Igor e +R$ ${PREMIOS[n-1]} pra Lorena</p><p class="alert">ANOTEM ESSE CÓDIGO NO PAPEL!</p><div class="code">${CODIGOS[n-1]}</div><p class="mut">Código número ${n}. Ele não fica visível no topo. Anotem junto com o número da missão.</p><button class="btn gd" id="seguir">Já anotamos! Próxima missão</button></div>`;
+  $("#seguir").onclick=()=>{S.vitoria=0;salvar();render()};
+}
+
+/* cronômetro que continua mesmo se a tela apagar */
+function relogio(end,estourou){
+  const t=()=>{const el=$("#tempo");if(!el)return;const s=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");el.classList.toggle("low",s<=15);if(!s){limpar();estourou()}};
+  cada(t,250);t();
+}
+
+/* missão 3: mímica */
+function m3(){
+  const e=S.m2;
+  const intro=`<div class="card">${topo(3,"Ao vivo com a família · 2 minutos")}<p><b>Chamem a família na sala!</b> Só o Igor e a Lorena olham a tela.</p><ol><li>Cliquem em "Revelar Mímica Secreta".</li><li>Façam a mímica pra família adivinhar em 2 minutos.</li><li><b>Proibido falar ou fazer som!</b></li><li>Se acertarem, cliquem em "Acertaram!".</li></ol></div>`;
+  if(!e.end){app.innerHTML=intro+`<button class="btn pk" id="rev">🎭 Revelar Mímica Secreta</button>`;
+    $("#rev").onclick=()=>{e.i=sortear(MIMICAS.length,e.i);e.end=Date.now()+120000;salvar();render()};return}
+  const falhou=()=>{e.end=0;penalizar("A família não adivinhou a tempo. Depois vem uma mímica nova!");render()};
+  app.innerHTML=intro+`<div class="card"><div class="secret">${MIMICAS[e.i]}</div><div class="big" id="tempo"></div><button class="btn" id="ok">✅ Acertaram! Concluir Missão</button><button class="btn gh" id="no">Estourou o tempo / Desistir</button></div>`;
+  $("#ok").onclick=()=>{if(Date.now()>e.end)return falhou();e.end=0;concluir(3)};
+  $("#no").onclick=falhou;
+  relogio(e.end,falhou);
+}
+
+/* missão 4: mira */
+function m4(){
+  const quem=S.t3?"Lorena":"Igor",meta=18;
+  app.innerHTML=`<div class="card">${topo(4,"Reflexo · Médio/Difícil")}<h3>Turno ${S.t3+1}: vez ${S.t3?"da Lorena":"do Igor"}!</h3><p>Só <b>${quem}</b> toca na tela. Acerte <b>${meta} alvos em 20 segundos</b> (🎁 🎄 ⭐ 🔔). Cada bomba 💣 tira 1 ponto.</p><p class="mut">Apoiem o celular na mesa antes de começar.</p></div><div style="display:flex;justify-content:space-between;font:900 22px ui-monospace,monospace"><span id="pts">0/${meta}</span><span id="seg">20s</span></div><div class="arena" id="ar"></div><button class="btn" id="go">▶ ${quem}, começar!</button>`;
+  const ar=$("#ar");
+  $("#go").onclick=ev=>{ev.target.hidden=true;ar.scrollIntoView({block:"end",behavior:"smooth"});let n=3;const c=()=>{ar.innerHTML=`<div class="big" style="padding-top:35%">${n}</div>`;if(n--)depois(c,700);else jogar()};c()};
+  function jogar(){
+    ar.innerHTML="";let pts=0,fim=false;const end=Date.now()+20000,ocup=new Set();
+    function criar(bomba){
+      if(fim)return;let c;do{c=Math.floor(Math.random()*20)}while(ocup.has(c));ocup.add(c);
+      const d=document.createElement("div");d.className="alvo"+(bomba?" bomba":"");
+      d.textContent=bomba?"💣":["🎁","🎄","⭐","🔔"][sortear(4,-1)];
+      d.style.left=(c%4*25+2.5)+"%";d.style.top=(Math.floor(c/4)*20+1.5)+"%";
+      let vivo=true;const sai=()=>{if(!vivo)return false;vivo=false;d.remove();depois(()=>ocup.delete(c),250);return true};
+      d.onpointerdown=x=>{x.preventDefault();if(fim||!sai())return;pts=Math.max(0,pts+(bomba?-1:1));vibrar(bomba?120:15);$("#pts").textContent=pts+"/"+meta;
+        if(pts>=meta){fim=true;limpar();ar.innerHTML=`<div class="big" style="padding-top:35%">✅</div>`;depois(()=>{if(S.t3){concluir(4)}else{S.t3=1;salvar();render();scrollTo(0,0)}},900);return}
+        criar(bomba)};
+      ar.appendChild(d);depois(()=>{if(sai())criar(bomba)},bomba?1100:1300);
+    }
+    [0,0,0,1,1].forEach(b=>criar(!!b));
+    cada(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));$("#seg").textContent=s+"s";if(!s&&!fim){fim=true;limpar();render();penalizar(`${quem} fez ${pts} de ${meta}. O turno recomeça!`)}},200);
+  }
+}
+
+/* missão 5: quente ou frio em dupla */
+function m5(){
+  const e=S.m4;
+  const intro=`<div class="card">${topo(5,"Ao vivo · 3 minutos")}<p><b>Entreguem o celular pra alguém da família e saiam os DOIS (Igor e Lorena) da sala!</b></p><p>Enquanto estão fora, a família olha a Ação Secreta. Quando voltarem, vocês têm 3 minutos pra descobrir e fazer a ação <b>JUNTOS</b>. A família só pode falar <b>"TÁ QUENTE"</b> ou <b>"TÁ FRIO"</b>!</p><p class="alert">ZERO falas ou gritos: a ação é só com o corpo, feita pelos dois juntos.</p></div>`;
+  const falhou=()=>{e.fase=0;e.end=0;penalizar("O tempo estourou. Depois vem uma ação nova!");render()};
+  if(e.fase===0){app.innerHTML=intro+`<button class="btn pk" id="a">🤫 Família: revelar Ação Secreta (só com os DOIS fora!)</button>`;
+    $("#a").onclick=()=>{e.i=sortear(ACOES.length,e.i);e.fase=1;salvar();render()}}
+  else if(e.fase===1){app.innerHTML=`<div class="card"><h3>Só a família lendo!</h3><p class="mut">Igor e Lorena não podem ver esta tela.</p><div class="secret">${ACOES[e.i]}</div><button class="btn" id="b">🙈 Todos leram: esconder</button></div>`;
+    $("#b").onclick=()=>{e.fase=2;salvar();render()}}
+  else if(e.fase===2){app.innerHTML=intro+`<div class="card" style="text-align:center"><p>Ação escondida. Chamem os dois de volta e comecem o cronômetro.</p><button class="btn gd" id="c">▶ Começar os 3 minutos</button></div>`;
+    $("#c").onclick=()=>{e.fase=3;e.end=Date.now()+180000;salvar();render()}}
+  else{app.innerHTML=intro+`<div class="card"><h3 style="text-align:center">🔥 Tá quente ou tá frio? ❄️</h3><div class="big" id="tempo"></div><button class="btn" id="ok">✅ Conseguiram! Concluir Missão</button><button class="btn gh" id="no">Estourou o tempo: Penalização</button></div>`;
+    $("#ok").onclick=()=>{if(Date.now()>e.end)return falhou();e.fase=0;concluir(5)};
+    $("#no").onclick=falhou;relogio(e.end,falhou)}
+}
+
+/* missão 1: cifra */
+const FORMAS={
+N:'<path d="M12 2 15 9h7l-5.500 4.500 2 7.500L12 16.500 5.500 21l2-7.500L2 9h7z"/>',
+A:'<circle cx="12" cy="12" r="10"/>',
+T:'<path d="M12 2 22 21H2z"/>',
+L:'<path d="M3 3h18v18H3z"/>',
+S:'<path d="M12 1 22 12 12 23 2 12z"/>',
+E:'<path d="M12 21S2 15 2 8.500C2 3 9 2 12 7c3-5 10-4 10 1.500C22 15 12 21 12 21z"/>',
+C:'<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>',
+R:'<path d="M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2z"/>',
+O:'<path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 6a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/>',
+M:'<path d="M2 21V3l10 8 10-8v18z"/>',
+I:'<path d="M2 22 22 2v20z"/>',
+P:'<path d="M12 22 2 3h20z"/>',
+U:'<path d="M14 1 4 14h6l-2 9 12-14h-7z"/>',
+D:'<path d="M7 2h10l5 10-5 10H7L2 12z"/>',
+G:'<path d="M2 3h20L13 12l9 9H2l9-9z"/>',
+F:'<path d="M2 14a10 11 0 0 1 20 0z M10 14h4v8h-4z"/>'};
+const svg=l=>`<svg viewBox="0 0 24 24">${FORMAS[l]}</svg>`;
+function m1(){
+  app.innerHTML=`<div class="card">${topo(1,"Fácil · aquecimento")}<ol><li>Cada símbolo vale uma letra. Olhem a tabela.</li><li>Traduzam a mensagem secreta, símbolo por símbolo (usem papel!).</li><li>Digitem as <b>2 palavras</b> e confiram. Errou, paga.</li></ol></div><div class="card"><h3>Tabela</h3><div class="cifra">${"RPACDOIEUTFSGNML".split("").map(l=>`<div>${svg(l)}${l}</div>`).join("")}</div></div><div class="card"><h3>Mensagem interceptada</h3>${["NATAL","SECRETO"].map(p=>`<div class="msg">${p.split("").map(l=>`<span>${svg(l)}</span>`).join("")}</div>`).join("")}<input id="r" placeholder="Digitem a mensagem" autocomplete="off" autocapitalize="characters"><button class="btn" id="ok">Decifrar</button></div>`;
+  $("#ok").onclick=()=>{const v=norm($("#r").value);if(!v)return;v==="NATALSECRETO"?concluir(1):penalizar("Mensagem errada, agente. Confiram símbolo por símbolo.")};
+}
+
+/* missão 2: memória */
+function m2(){
+  const tam=[4,5,6,7][S.r1];
+  const vezDe=S.r1%2?"DA LORENA":"DO IGOR",quem=S.r1%2?"Lorena":"Igor";
+  app.innerHTML=`<div class="card">${topo(2,"Fácil/Médio")}<ol><li>Um de cada vez: <b>só quem é da vez toca na tela</b>.</li><li>Os quadrados vão piscar numa sequência.</li><li>Quando parar, toque nos quadrados na <b>mesma ordem</b>.</li><li>São 4 rodadas: Igor (4 passos), Lorena (5), Igor (6) e Lorena (7). Errou, pagam e a rodada se repete.</li></ol></div><div class="vez">📱 VEZ ${vezDe}!<small>Passem o celular pra ${quem}</small></div><div class="card"><h3 style="text-align:center" id="st">Rodada ${S.r1+1} de 4 · ${tam} passos</h3><div class="grid">${"<button></button>".repeat(9)}</div><button class="btn" id="ir">▶ Sou ${S.r1%2?"a Lorena":"o Igor"}: piscar sequência</button></div>`;
+  const bs=[...app.querySelectorAll(".grid button")];let seq=[],pos=0,vez=false;
+  const pisca=(i,c,ms)=>{bs[i].classList.add(c);depois(()=>bs[i].classList.remove(c),ms)};
+  $("#ir").onclick=e=>{e.target.hidden=true;seq=[];while(seq.length<tam)seq.push(sortear(9,seq[seq.length-1]));pos=0;vez=false;$("#st").textContent="Olhem...";
+    seq.forEach((c,k)=>depois(()=>pisca(c,"on",430),600+k*680));
+    depois(()=>{vez=true;$("#st").textContent="Sua vez! 0 de "+tam},600+tam*680)};
+  bs.forEach((b,i)=>b.onclick=()=>{if(!vez)return;pisca(i,"tap",180);vibrar(20);
+    if(i!==seq[pos]){vez=false;penalizar("Sequência errada: a Spike quase explodiu!");return}
+    $("#st").textContent=`${++pos} de ${tam}`;
+    if(pos===tam){vez=false;$("#st").textContent="✅ Rodada desarmada!";depois(()=>{if(S.r1===3)concluir(2);else{S.r1++;salvar();render()}},800)}});
+}
+
+/* missão 6: cadeado lógico */
+const TRAVAS=[["359","Um dígito certo, no lugar certo."],["381","Um dígito certo, no lugar errado."],["943","Dois dígitos certos, os dois no lugar errado."],["275","Nenhum dígito certo."],["254","Um dígito certo, no lugar errado."]];
+function m6(){
+  app.innerHTML=`<div class="card">${topo(6,"Difícil · enigma de detetive")}<ol><li>O cadeado tem uma senha de <b>3 números</b>.</li><li>Cada tentativa abaixo dá uma pista sobre ela.</li><li>Cruzem as 5 pistas no papel. Só existe <b>uma</b> senha possível.</li><li>Errou, paga e tenta de novo.</li></ol></div><div class="card">${TRAVAS.map(t=>`<div class="trava"><div>${t[0].split("").map(d=>`<b>${d}</b>`).join("")}</div><span>${t[1]}</span></div>`).join("")}<input id="r" inputmode="numeric" maxlength="3" placeholder="Senha de 3 números" autocomplete="off"><button class="btn pk" id="ok">🔓 Abrir cadeado</button></div>`;
+  $("#ok").onclick=()=>{const v=norm($("#r").value);if(v.length<3)return;v==="419"?concluir(6):penalizar("O cadeado não abriu! Revisem as pistas.")};
+}
+
+/* missão 7: detetive */
+const PISTAS=[
+["🕰️ O relógio parado","O relógio elétrico do escritório parou no instante do apagão, marcando <b>21h17</b>. Um bilhete colado nele diz: <i>\"Este relógio anda 7 minutos ADIANTADO\"</i>."],
+["🔌 A chave de luz","O quadro de luz fica dentro do escritório, ao lado do cofre. A chave geral foi desligada <b>à mão</b>. Ou seja: quem roubou estava no escritório na hora do apagão. A polícia garante: o culpado agiu <b>sozinho</b>."],
+["🗺️ Planta da mansão (tempo andando)","<ul><li>Cozinha ↔ Cofre (escritório): 3 min</li><li>Sala ↔ Cofre: 6 min</li><li>Cofre ↔ Jardim: 4 min</li><li>Cozinha ↔ Jardim: 5 min</li></ul>Ninguém consegue ir mais rápido que isso."],
+["👣 Pegadas de farinha","Pegadas brancas vêm do lugar onde o culpado estava e vão direto ao cofre, sem parar em lugar nenhum. A perícia confirma: depois de apagar a luz, ele levou exatamente <b>2 minutos</b> para abrir o cofre e saiu direto para o jardim."],
+["📡 Sensor do jardim","O sensor de movimento do jardim, com a hora certinha, registrou alguém chegando da direção do escritório às <b>21h16</b>."],
+["📸 A foto da festa","Foto tirada às <b>21h09</b> (câmera com hora certa): Bia está em cima da escada, na sala, colocando a estrela. No reflexo de uma bola de Natal aparece o Murilo segurando a câmera."],
+["📱 A chamada de vídeo","A irmã de Carmela confirma: das <b>21h05 às 21h18</b> elas ficaram em vídeo, sem cortar. Carmela aparece o tempo todo mexendo a panela no fogão, até no escuro, à luz de vela."],
+["🧤 A luva esquecida","Na porta do jardim acharam uma luva suja de <b>terra vermelha</b>. No jardim há 4 esconderijos: o <b>presépio</b> (forrado de palha), a <b>casinha do cachorro</b> (cheia de serragem), a <b>fonte</b> (água e musgo) e o <b>vaso de bico-de-papagaio</b> (plantado em terra vermelha)."]];
+const SUSPEITOS=[
+["Bia Avelã","Decoradora","Sala, das 20h50 às 21h20","\"Eu estava montando a árvore. Ando precisando de dinheiro, sim, mas não sou ladra!\""],
+["Otávio Nogueira","Mordomo","Cozinha, das 21h00 às 21h20","\"Fiquei polindo taças e não saí nem um segundo. Quando a luz apagou, a Carmela e eu até rimos juntos.\""],
+["Carmela Canela","Cozinheira (tem a chave do escritório)","Cozinha, das 21h00 às 21h20","\"Não desgrudei do fogão. Quando apagou, chamei o Otávio duas vezes e ninguém respondeu. Achei que ele tinha cochilado.\""],
+["Murilo Figueiredo","Fotógrafo da festa","Sala, das 21h00 às 21h15, depois varanda","\"Fui pra varanda ver os fogos. Se tem glitter no jardim, pode ser meu, passei lá mais cedo, de tarde.\""]];
+function m7(){
+  app.innerHTML=`<div class="card">${topo(7,"MUITO DIFÍCIL · a que paga mais")}<ol><li>Leiam a cena, as 4 fichas e as 8 pistas, em voz alta.</li><li>Marquem cada pista lida.</li><li>Façam as contas <b>no papel</b>.</li><li>Preencham as 3 respostas. Errou uma, paga (e não dizemos qual).</li></ol></div>
+<div class="card"><h3>🎄 A cena do crime</h3><p>Véspera de Natal na Mansão Pinheiro. A festa fervia quando, de repente, <b>tudo apagou</b>. Quando a luz voltou, o cofre do escritório estava aberto e o <b>envelope com o Pix de Natal tinha sumido</b>. Portões trancados: o culpado é um dos quatro que estavam na casa, e o envelope continua no jardim.</p><p><b>Quem sabotou o Cofre da Mansão de Natal?</b></p></div>
+<div class="card"><h3>🧾 Suspeitos</h3>${SUSPEITOS.map(s=>`<details><summary>${s[0]}</summary><div><p><b>Cargo:</b> ${s[1]}</p><p><b>Onde diz que estava:</b> ${s[2]}</p><p><i>${s[3]}</i></p></div></details>`).join("")}</div>
+<div class="card"><h3>🔎 Pistas <span id="ct"></span></h3>${PISTAS.map((p,i)=>`<details><summary>${p[0]}</summary><div><p>${p[1]}</p><label class="lida"><input type="checkbox" data-i="${i}" ${S.lidas.includes(i)?"checked":""}> Pista lida e anotada</label></div></details>`).join("")}</div>
+<div class="card"><h3>⚖️ Formulário de acusação</h3><p>1. Quem foi o culpado?</p><select id="q1"><option value="">Escolham...</option>${SUSPEITOS.map(s=>`<option>${s[0]}</option>`).join("")}</select><p>2. Onde escondeu o envelope?</p><select id="q2"><option value="">Escolham...</option><option>Presépio</option><option>Casinha do cachorro</option><option>Fonte</option><option>Vaso de bico-de-papagaio</option></select><p>3. Que horas (de verdade) o culpado saiu de onde estava para ir até o cofre?</p><input id="q3" inputmode="numeric" placeholder="Ex.: 20:45" maxlength="5"><button class="btn pk" id="ok">Acusar!</button><p class="mut" id="av"></p></div>`;
+  const ct=()=>$("#ct").textContent=`(${S.lidas.length}/${PISTAS.length})`;ct();
+  app.querySelectorAll("[data-i]").forEach(c=>c.onchange=()=>{const i=+c.dataset.i;S.lidas=S.lidas.filter(x=>x!==i);if(c.checked)S.lidas.push(i);salvar();ct()});
+  $("#ok").onclick=()=>{const a=$("#q1").value,b=$("#q2").value,h=norm($("#q3").value).replace("H","");
+    if(!a||!b||!h){$("#av").textContent="Respondam as 3 perguntas antes de acusar.";return}
+    a==="Otávio Nogueira"&&b==="Vaso de bico-de-papagaio"&&h==="2107"?concluir(7):penalizar("Acusação errada! Revisem os álibis e refaçam as contas.")};
+}
+
+/* missão 8: cofre */
+function m8(){
+  app.innerHTML=`<div class="card">${topo(8,"Final")}<div style="font-size:72px;text-align:center">🔐</div><p>Digitem os <b>7 códigos na ordem</b> das missões. Peguem o papel!</p><p class="mut">Esqueceram algum? Abram "🗺️ Missões" lá em cima e toquem na missão concluída.</p>${CODIGOS.map((c,i)=>`<input id="c${i}" placeholder="Código ${i+1}" autocomplete="off" autocapitalize="characters">`).join("")}<button class="btn gd" id="ok">Abrir o Cofre</button></div>`;
+  $("#ok").onclick=()=>{const v=CODIGOS.map((c,i)=>norm($("#c"+i).value));
+    if(v.some(x=>!x))return;
+    if(v.every((x,i)=>x===CODIGOS[i])){S.done.push(8);salvar();render();scrollTo(0,0)}
+    else penalizar("Cofre travado! Voltem nas missões concluídas (menu Missões) se esqueceram de anotar algum código.")};
+}
+function fim(){
+  app.innerHTML=`<div class="card" style="text-align:center"><h1>🎉 COFRE DESBLOQUEADO! 🎉</h1><div class="code" style="font-size:24px;letter-spacing:0">Igor:<br>R$ 175,00 no Pix</div><div class="code" style="font-size:24px;letter-spacing:0">Lorena:<br>R$ 175,00 no Pix</div><h2>Total: R$ 350,00</h2><p>Presente de Natal do Tio Hiago, Tia Nath e Vó Cida! 🎄</p><p class="mut">Mostrem esta tela pro Tio Hiago para receber.</p><button class="btn pk" id="mais">🎊 Mais confete</button></div>`;
+  $("#mais").onclick=()=>festa(200);festa(260);
+}
+
+function home(){
+  app.innerHTML=`<div style="text-align:center;padding:24px 0"><div style="font-size:72px">🕵️‍♂️🎄🕵️‍♀️</div><h1>Operação<br>Cofre de Natal</h1><p class="tag" style="margin-top:12px">Agentes: Igor &amp; Lorena</p></div><div class="card" style="text-align:center"><p>Um cofre trancado guarda <b style="color:var(--gold)">R$ 350,00 no Pix</b><br>(R$ 175 pro Igor e R$ 175 pra Lorena).</p><p class="mut">Presente de Natal do Tio Hiago, Tia Nath e Vó Cida.</p><button class="btn pk" id="go">Aceitar a missão</button></div>`;
+  $("#go").onclick=()=>{S.tela="regras";salvar();render();scrollTo(0,0)};
+}
+function regras(){
+  app.innerHTML=`<div class="card"><span class="tag">Leiam em voz alta</span><h2>Regras da operação</h2><ol><li><b>Proibido usar Google ou ChatGPT</b> (quem colar paga penalização dobrada!).</li><li><b>Jogo em dupla:</b> Igor e Lorena jogam juntos do começo ao fim.</li><li><b>Errou ou estourou o tempo? PENALIZAÇÃO!</b> O sistema sorteia uma tarefa física e só libera depois de "Paguei a penalização!".</li><li><b>Anotem cada código</b> que aparecer no fim de cada missão. Vocês vão precisar de todos pra abrir o Cofre Final!</li></ol></div><div class="card"><h3>Antes de começar</h3><ul><li>Peguem <b>papel e caneta</b>.</li><li>Reservem uns <b>40 minutos</b> e a sala com espaço livre.</li><li>Avisem a família: ela participa de algumas missões.</li></ul></div><button class="btn gd" id="go">Temos papel e caneta. Começar!</button>`;
+  $("#go").onclick=()=>{S.tela="jogo";salvar();render();scrollTo(0,0)};
+}
+
+let ultimaTela="";
+function render(){
+  limpar();hud();
+  let id;
+  if(S.tela==="home")home(),id="home";
+  else if(S.tela==="regras")regras(),id="regras";
+  else if(S.vitoria)telaVitoria(S.vitoria),id="v"+S.vitoria;
+  else if(S.done.includes(8))fim(),id="fim";
+  else [m1,m2,m3,m4,m5,m6,m7,m8][missao()-1](),id="m"+missao();
+  if(id!==ultimaTela)scrollTo(0,0);ultimaTela=id;
+  mostrarPena();
+}
+
+function festa(n){
+  const c=document.createElement("canvas");document.body.appendChild(c);const x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;const cor=["#2ff3e0","#ff3d81","#ffd166","#3ddc84","#fff"];
+  const p=Array.from({length:n},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.6,vx:Math.random()*4-2,vy:2+Math.random()*4,a:Math.random()*6,c:cor[Math.floor(Math.random()*5)]}));
+  let f=0;(function d(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.a+=.15;x.fillStyle=q.c;x.fillRect(q.x,q.y,8,8*Math.abs(Math.cos(q.a))+2)});++f<260?requestAnimationFrame(d):c.remove()})();
+}
+render();
+</script>
+</body>
+</html>
