@@ -64,6 +64,11 @@ details>div{padding:0 14px 12px}
 .item{display:flex;justify-content:space-between;align-items:center;text-align:left}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 [hidden]{display:none!important}
+#crono{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(7,11,20,.92);color:var(--cy);font:800 13px/1 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;pointer-events:none;box-shadow:0 4px 14px #0008}
+#crono.aviso{color:var(--gold);border-color:var(--gold)}
+#crono.urgente{color:#fff;border-color:var(--red);background:rgba(120,10,20,.95);animation:pulse 1s infinite alternate}
+#menu{z-index:85}
+#esgotado{z-index:80;background:rgba(30,2,8,.98);text-align:center}
 </style>
 </head>
 <body>
@@ -72,6 +77,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 <footer><button onclick="pedirReset()">Reiniciar jogo</button></footer>
 <div id="menu" class="over" hidden></div>
 <div id="pen" class="over" hidden></div>
+<div id="crono" hidden aria-label="Tempo restante"><span>⏱️</span><span id="cronoTxt">30:00</span></div>
+<div id="esgotado" class="over" hidden></div>
 <noscript><p style="padding:20px">Abra este arquivo no navegador (Chrome ou Safari) para jogar.</p></noscript>
 <script>
 "use strict";
@@ -82,7 +89,7 @@ const CODIGOS=["74","NEON","92","SPIKE","18","CHAVE","PIX"];
 const PENAS=["30 polichinelos os dois juntos","15 flexões cada um (pode apoiar o joelho se precisar)","45 segundos de prancha os dois juntos","25 agachamentos em dupla","40 segundos de cadeirinha encostados na parede","30 saltos no lugar os dois juntos"];
 const MIMICAS=["Papai Noel preso na chaminé","Escovar os dentes com pressa","Fritar ovo e queimar o dedo","Abrir presente e fingir que gostou","Comer sopa quente e queimar a língua","Pescar um peixe gigante","Trocar pneu de carro","Tirar selfie fazendo pose","Passar roupa","Tocar violão","Cortar cebola e chorar","Tentar matar um mosquito"];
 const ACOES=["Os dois sentarem no chão e encostarem as costas um no outro","Os dois pegarem uma almofada (ou objeto macio) e colocarem em cima da cabeça ao mesmo tempo","Os dois encostarem na geladeira ao mesmo tempo e darem 3 pulinhos","Os dois darem um abraço e girarem uma volta inteira juntos","Os dois encostarem nos próprios pés e depois baterem 5 palmas juntos","Os dois deitarem no chão lado a lado e levantarem as duas pernas"];
-const novo=()=>({tela:"home",done:[],pen:null,ultPen:-1,r1:0,t3:0,m2:{i:-1,end:0},m4:{i:-1,fase:0,end:0},lidas:[],vitoria:0});
+const novo=()=>({tela:"home",done:[],pen:null,ultPen:-1,r1:0,t3:0,m2:{i:-1,end:0},m4:{i:-1,fase:0,end:0},lidas:[],vitoria:0,prazoFim:0,prazoParado:null,esgotado:false});
 let S=novo();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.done))S=Object.assign(novo(),s)}catch(e){}
 const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -131,8 +138,8 @@ function pedirReset(){
   const m=$("#menu");
   m.innerHTML=`<div class="card"><h2>Reiniciar o jogo?</h2><p>Todo o progresso e o saldo serão apagados. Peçam autorização a um adulto.</p><button class="btn pk" id="sim">Sim, apagar tudo</button><button class="btn" id="nao">Não, continuar jogando</button></div>`;
   m.hidden=false;
-  $("#nao").onclick=()=>m.hidden=true;
-  $("#sim").onclick=()=>{S=novo();salvar();m.hidden=true;$("#pen").hidden=true;render()};
+  $("#nao").onclick=()=>{m.hidden=true;atualizarCrono()};
+  $("#sim").onclick=()=>{S=novo();salvar();m.hidden=true;$("#pen").hidden=true;$("#esgotado").hidden=true;render()};
 }
 
 function concluir(n){
@@ -292,13 +299,45 @@ function fim(){
 }
 
 function home(){
-  app.innerHTML=`<div style="text-align:center;padding:24px 0"><div style="font-size:72px">🕵️‍♂️🎄🕵️‍♀️</div><h1>Operação<br>Cofre de Natal</h1><p class="tag" style="margin-top:12px">Agentes: Igor &amp; Lorena</p></div><div class="card" style="text-align:center"><p>Um cofre trancado guarda <b style="color:var(--gold)">R$ 350,00 no Pix</b><br>(R$ 175 pro Igor e R$ 175 pra Lorena).</p><p class="mut">Presente de Natal do Tio Hiago, Tia Nath e Vó Cida.</p><button class="btn pk" id="go">Aceitar a missão</button></div>`;
+  app.innerHTML=`<div style="text-align:center;padding:24px 0"><div style="font-size:72px">🕵️‍♂️🎄🕵️‍♀️</div><h1>Operação<br>Cofre de Natal</h1><p class="tag" style="margin-top:12px">Agentes: Igor &amp; Lorena</p></div><div class="card" style="text-align:center"><p>Um cofre trancado guarda <b style="color:var(--gold)">R$ 350,00 no Pix</b><br>(R$ 175 pro Igor e R$ 175 pra Lorena).</p><p class="mut">Presente de Natal do Tio Hiago, Tia Nath e Vó Cida.</p><p class="alert" style="margin-top:12px">⏱️ A partir do momento em que começarem, vocês têm <b>30 minutos</b> para concluir tudo. Se o tempo acabar, o cofre trava e vocês perdem tudo!</p><button class="btn pk" id="go">Aceitar a missão</button></div>`;
   $("#go").onclick=()=>{S.tela="regras";salvar();render();scrollTo(0,0)};
 }
 function regras(){
-  app.innerHTML=`<div class="card"><span class="tag">Leiam em voz alta</span><h2>Regras da operação</h2><ol><li><b>Proibido usar Google ou ChatGPT</b> (quem colar paga penalização dobrada!).</li><li><b>Jogo em dupla:</b> Igor e Lorena jogam juntos do começo ao fim.</li><li><b>Errou ou estourou o tempo? PENALIZAÇÃO!</b> O sistema sorteia uma tarefa física e só libera depois de "Paguei a penalização!".</li><li><b>Anotem cada código</b> que aparecer no fim de cada missão. Vocês vão precisar de todos pra abrir o Cofre Final!</li></ol></div><div class="card"><h3>Antes de começar</h3><ul><li>Peguem <b>papel e caneta</b>.</li><li>Reservem uns <b>40 minutos</b> e a sala com espaço livre.</li><li>Avisem a família: ela participa de algumas missões.</li></ul></div><button class="btn gd" id="go">Temos papel e caneta. Começar!</button>`;
-  $("#go").onclick=()=>{S.tela="jogo";salvar();render();scrollTo(0,0)};
+  app.innerHTML=`<div class="card"><span class="tag">Leiam em voz alta</span><h2>Regras da operação</h2><ol><li><b>Proibido usar Google ou ChatGPT</b> (quem colar paga penalização dobrada!).</li><li><b>Jogo em dupla:</b> Igor e Lorena jogam juntos do começo ao fim.</li><li><b>Errou ou estourou o tempo? PENALIZAÇÃO!</b> O sistema sorteia uma tarefa física e só libera depois de "Paguei a penalização!".</li><li><b>Anotem cada código</b> que aparecer no fim de cada missão. Vocês vão precisar de todos pra abrir o Cofre Final!</li><li><b>⏱️ Tempo limite: 30 minutos.</b> Quando clicarem em "Começar", o cronômetro no canto da tela começa a contar. Se chegar a <b>00:00</b> antes de abrirem o Cofre Final, <b>o cofre trava e vocês perdem tudo</b>.</li></ol></div><div class="card"><h3>Antes de começar</h3><ul><li>Peguem <b>papel e caneta</b>.</li><li>Vocês têm <b>30 minutos</b> a partir do início. Deixem a sala com espaço livre.</li><li>Avisem a família: ela participa de algumas missões.</li></ul></div><button class="btn gd" id="go">Temos papel e caneta. Começar!</button>`;
+  $("#go").onclick=()=>{S.tela="jogo";if(!S.prazoFim)S.prazoFim=Date.now()+LIMITE_MS;salvar();render();scrollTo(0,0)};
 }
+
+/* cronômetro geral: 30 minutos a partir do "Começar" */
+const LIMITE_MS=30*60*1000;
+function venceuJogo(){return S.done.includes(8)}
+function atualizarCrono(){
+  const c=$("#crono"),esg=$("#esgotado");
+  const emJogo=S.tela==="jogo";
+  if(!emJogo){c.hidden=true;esg.hidden=true;return}
+  if(venceuJogo()){
+    if(S.prazoFim&&S.prazoParado==null){S.prazoParado=Math.max(0,S.prazoFim-Date.now());salvar()}
+    esg.hidden=true;
+    if(!S.prazoFim){c.hidden=true;return}
+  }else{
+    if(!S.prazoFim){S.prazoFim=Date.now()+LIMITE_MS;salvar()}
+    if(Date.now()>=S.prazoFim&&!S.esgotado){S.esgotado=true;salvar()}
+  }
+  const ms=venceuJogo()?S.prazoParado:Math.max(0,S.prazoFim-Date.now());
+  const seg=Math.ceil(ms/1000);
+  $("#cronoTxt").textContent=Math.floor(seg/60)+":"+String(seg%60).padStart(2,"0");
+  c.classList.toggle("aviso",!venceuJogo()&&seg<=300&&seg>120);
+  c.classList.toggle("urgente",!venceuJogo()&&seg<=120);
+  c.hidden=false;
+  if(S.esgotado&&!venceuJogo()){
+    if(esg.hidden){
+      esg.innerHTML='<div><div style="font-size:72px">⏰🔒</div><h1>Tempo esgotado!</h1><p style="font-size:20px;font-weight:800">O cofre travou e vocês perderam tudo.</p><p class="mut">Os 30 minutos acabaram antes de abrirem o Cofre Final.</p><button class="btn gh" id="reiniciarTempo" style="margin-top:24px">Reiniciar jogo</button></div>';
+      esg.hidden=false;
+      $("#reiniciarTempo").onclick=()=>{esg.hidden=true;pedirReset()};
+      $("#menu").hidden=true;
+    }
+  }else esg.hidden=true;
+}
+setInterval(atualizarCrono,500);
 
 let ultimaTela="";
 function render(){
@@ -311,6 +350,7 @@ function render(){
   else [m1,m2,m3,m4,m5,m6,m7,m8][missao()-1](),id="m"+missao();
   if(id!==ultimaTela)scrollTo(0,0);ultimaTela=id;
   mostrarPena();
+  atualizarCrono();
 }
 
 function festa(n){
